@@ -72,6 +72,33 @@ try:
                         (10, 30), cv2.FONT_HERSHEY_SIMPLEX,
                         0.7, (0, 0, 255), 2)
 
+
+        # T4 : Repere fixe du terrain
+        O = (320, 240)
+
+        cv2.arrowedLine(color_image, O,
+                        (420, 240), (255, 255, 255), 2)
+
+        cv2.arrowedLine(color_image, O,
+                        (320, 140), (255, 255, 255), 2)
+
+        cv2.putText(color_image, "O", (305, 260),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5,
+                    (255, 255, 255), 2)
+
+        cv2.putText(color_image, "X", (425, 240),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5,
+                    (255, 255, 255), 2)
+
+        cv2.putText(color_image, "Y", (320, 130),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5,
+                    (255, 255, 255), 2)
+
+
+
+
+
+
         # Affichage
         cv2.imshow("RGB", color_image)
         cv2.imshow("Green Mask", mask)
