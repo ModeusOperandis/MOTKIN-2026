@@ -26,6 +26,13 @@ L = 0.384
 l = 0.164
 
 
+# T4.1 : Points de reference du terrain
+P1 = np.array([10, 110])
+P2 = np.array([630, 110])
+P3 = np.array([630, 370])
+P4 = np.array([10, 370])
+
+
 try:
     while True:
         ret, color_image = cap.read()
