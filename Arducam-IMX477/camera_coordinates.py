@@ -55,6 +55,11 @@ try:
             x = int(x)
             y = int(y) 
 
+            # T4 : Changement de repere
+            X = x - 320
+            Y = 240 - y
+
+
             # Contour bleu
             cv2.drawContours(color_image, [contour],
                              -1, (255, 0, 0), 2)
@@ -71,6 +76,11 @@ try:
             cv2.putText(color_image, f"x = {x}, y = {y}",
                         (10, 30), cv2.FONT_HERSHEY_SIMPLEX,
                         0.7, (0, 0, 255), 2)
+
+
+            cv2.putText(color_image, f"X = {X}, Y = {Y}",
+            (10, 60), cv2.FONT_HERSHEY_SIMPLEX,
+            0.7, (0, 0, 255), 2)
 
 
         # T4 : Repere fixe du terrain
@@ -93,10 +103,6 @@ try:
         cv2.putText(color_image, "Y", (320, 130),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5,
                     (255, 255, 255), 2)
-
-
-
-
 
 
         # Affichage
