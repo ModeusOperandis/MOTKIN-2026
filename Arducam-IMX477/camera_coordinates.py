@@ -53,7 +53,7 @@ try:
             (x, y), radius = cv2.minEnclosingCircle(contour)
 
             x = int(x)
-            y = int(y)
+            y = int(y) 
 
             # Contour bleu
             cv2.drawContours(color_image, [contour],
@@ -67,7 +67,10 @@ try:
             cv2.circle(color_image, (x, y),
                        3, (0, 0, 255), -1)
 
-            print("x =", x, "y =", y)
+            # Affichage des coordonnees sur l'image
+            cv2.putText(color_image, f"x = {x}, y = {y}",
+                        (10, 30), cv2.FONT_HERSHEY_SIMPLEX,
+                        0.7, (0, 0, 255), 2)
 
         # Affichage
         cv2.imshow("RGB", color_image)
