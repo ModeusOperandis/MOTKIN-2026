@@ -8,32 +8,25 @@ class Enregistrement:
 
     def __init__(self):
 
-        os.makedirs(
-            "experiences",
-            exist_ok=True
-        )
+        os.makedirs("experiences", exist_ok=True)
 
-        date = datetime.now().strftime(
-            "%Y%m%d_%H%M%S_%f"
-        )
+        date = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
 
-        self.path = (
-            f"experiences/mesures_{date}.csv"
-        )
+        self.path = f"experiences/mesures_{date}.csv"
 
         self.fichier = open(
             self.path,
             "w",
-            newline=""
+            newline="",
+            encoding="utf-8"
         )
 
-        self.writer = csv.writer(
-            self.fichier
-        )
+        self.writer = csv.writer(self.fichier)
 
         colonnes = [
             "temps",
             "dt",
+            "temps_boucle_ms",
             "X_brut",
             "Y_brut",
             "Vx_brut",
@@ -54,41 +47,39 @@ class Enregistrement:
         ]
 
         for i in range(4):
-
             for j in range(4):
-
-                colonnes.append(
-                    f"P{i}{j}"
-                )
+                colonnes.append(f"P{i}{j}")
 
         self.writer.writerow(colonnes)
 
-    def ajouter(self, temps, dt,
-                mesure, vitesse_brute,
-                etat, P, fps):
+    def ajouter(
+        self,
+        temps,
+        dt,
+        temps_boucle_ms,
+        mesure,
+        vitesse_brute,
+        etat,
+        P,
+        fps
+    ):
 
         nan = float("nan")
 
         detected = int(mesure is not None)
-
         valid = int(etat is not None)
 
         if mesure is None:
-
             mesure = (nan, nan)
 
         if etat is None:
-
             etat = (nan, nan, nan, nan)
 
         if P is None:
-
             P = np.full((4, 4), nan)
 
         X, Y = mesure
-
         Vxb, Vyb = vitesse_brute
-
         Xf, Yf, Vx, Vy = etat
 
         sigmas = np.sqrt(
@@ -98,6 +89,7 @@ class Enregistrement:
         ligne = [
             temps,
             dt,
+            temps_boucle_ms,
             X,
             Y,
             Vxb,
@@ -114,9 +106,7 @@ class Enregistrement:
             fps
         ]
 
-        ligne.extend(
-            P.flatten().tolist()
-        )
+        ligne.extend(P.flatten().tolist())
 
         self.writer.writerow(ligne)
 
@@ -124,4 +114,4 @@ class Enregistrement:
 
         self.fichier.close()
 
-        print("CSV sauvegarde :", self.path)
+        print("\nCSV sauvegarde :", self.path)
