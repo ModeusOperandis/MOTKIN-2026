@@ -1,4 +1,3 @@
-
 import cv2
 import numpy as np
 import time
@@ -28,6 +27,7 @@ def main():
     udp = None
 
     try:
+
         # Initialisation des modules
         modules = initialiser_modules()
 
@@ -35,6 +35,7 @@ def main():
             return
 
         camera, homographie, csv_file, graphes, udp = modules
+
         etat = initialiser_etat()
 
         print("Observation en cours")
@@ -44,6 +45,7 @@ def main():
 
         while True:
 
+            # Début du chronométrage de la boucle
             debut_boucle = time.perf_counter()
 
             # ------------------------------------------------
@@ -108,17 +110,7 @@ def main():
                 )
 
             # ------------------------------------------------
-            # T9 - ENREGISTREMENT CSV
-            # ------------------------------------------------
-
-            if cfg.ENABLE_CSV:
-                enregistrer_donnees(
-                    csv_file, temps, dt, mesure,
-                    Vxb, Vyb, resultat, covariance, fps
-                )
-
-            # ------------------------------------------------
-            # T10 - GRAPHES
+            # T9 - GRAPHES
             # ------------------------------------------------
 
             if cfg.ENABLE_GRAPH:
@@ -127,8 +119,10 @@ def main():
                 )
 
             # ------------------------------------------------
-            # T11 - VISUALISATION : DESSIN
+            # T10 - VISUALISATION : DESSIN ET AFFICHAGE
             # ------------------------------------------------
+
+            arret_demande = False
 
             if cfg.ENABLE_VISUALISATION:
 
@@ -147,31 +141,55 @@ def main():
 
                 afficher_textes(image, textes)
 
-                # --------------------------------------------
-                # T12 - VISUALISATION : FENETRES
-                # --------------------------------------------
-
                 afficher_fenetres(image, image_h, mask)
 
                 if cv2.waitKey(1) & 0xFF == ord("q"):
-                    break
+                    arret_demande = True
 
             # ------------------------------------------------
-            # T13 - CHRONOMETRAGE
+            # T11 - CHRONOMETRAGE DE LA BOUCLE
+            # ------------------------------------------------
+
+            temps_boucle_ms = (
+                time.perf_counter() - debut_boucle
+            ) * 1000
+
+            # ------------------------------------------------
+            # T12 - ENREGISTREMENT CSV
+            # ------------------------------------------------
+
+            if cfg.ENABLE_CSV:
+                enregistrer_donnees(
+                    csv_file,
+                    temps,
+                    dt,
+                    temps_boucle_ms,
+                    mesure,
+                    Vxb,
+                    Vyb,
+                    resultat,
+                    covariance,
+                    fps
+                )
+
+            # ------------------------------------------------
+            # T13 - AFFICHAGE DU TEMPS DE BOUCLE
             # ------------------------------------------------
 
             if cfg.ENABLE_TIMING:
 
-                temps_boucle_ms = (
-                    time.perf_counter() - debut_boucle
-                ) * 1000
-
                 print(
-                    f"Temps par boucle : {temps_boucle_ms:.2f} ms"
+                    f"\rTemps boucle : {temps_boucle_ms:.2f} ms | "
+                    f"FPS : {fps:.1f}",
+                    end="",
+                    flush=True
                 )
 
+            if arret_demande:
+                break
+
     except KeyboardInterrupt:
-        print("Arret demande")
+        print("\nArret demande")
 
     finally:
         fermer_modules(camera, graphes, csv_file, udp)
@@ -425,16 +443,25 @@ def mettre_a_jour_graphes(graphes, temps, Vxb, Vx, Vyb, Vy):
 # ============================================================
 
 def enregistrer_donnees(
-    csv_file, temps, dt, mesure, Vxb, Vyb,
-    resultat, covariance, fps
+    csv_file,
+    temps,
+    dt,
+    temps_boucle_ms,
+    mesure,
+    Vxb,
+    Vyb,
+    resultat,
+    covariance,
+    fps
 ):
-    """Enregistre les mesures et estimations dans le CSV."""
+    """Enregistre les mesures, estimations et temps de boucle."""
 
     if csv_file is not None:
 
         csv_file.ajouter(
             temps,
             dt,
+            temps_boucle_ms,
             mesure,
             (Vxb, Vyb),
             resultat,
